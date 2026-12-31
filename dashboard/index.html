@@ -33,5 +33,23 @@
   title="Intake submissions dashboard"
   allow="clipboard-write"
   referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<script>
+  // Remembers on this device that someone of the clinic has logged in to the dashboard here, so that the patient form on the same
+  // device may greet returning patients by name. The frame itself forgets everything when it closes ("credentialless").
+  // Only the clinic's own frame below can ask: the message must come from inside that frame and from Google's script host.
+  (function () {
+    var KEY = "kriteyu.clinicDevice", frame = document.querySelector("iframe");
+    var HOST = /^https:\/\/n-[a-z0-9]+-[a-z0-9]+-script\.googleusercontent\.com$/;
+    function inside(w) { try { for (var i = 0; w && i < 6; i++) { if (w === frame.contentWindow) return true; if (w === w.parent) return false; w = w.parent; } } catch (e) { } return false; }
+    window.addEventListener("message", function (e) {
+      var m = e.data;
+      if (!m || typeof m !== "object" || !m.kriteyu || !HOST.test(e.origin) || !inside(e.source)) return;
+      try {
+        if (m.kriteyu === "pass?") e.source.postMessage({ kriteyu: "pass", pass: localStorage.getItem(KEY) || "" }, e.origin);
+        if (m.kriteyu === "setPass" && typeof m.pass === "string" && /^[a-z0-9]{0,80}$/.test(m.pass)) { if (m.pass) localStorage.setItem(KEY, m.pass); else localStorage.removeItem(KEY); }
+      } catch (err) { /* storage is off: the form works without names */ }
+    });
+  })();
+</script>
 </body>
 </html>
