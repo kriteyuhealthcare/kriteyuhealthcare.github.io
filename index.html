@@ -45,6 +45,9 @@
       if (!m || typeof m !== "object" || !m.kriteyu || !HOST.test(e.origin) || !inside(e.source)) return;
       try {
         if (m.kriteyu === "pass?") e.source.postMessage({ kriteyu: "pass", pass: localStorage.getItem(KEY) || "" }, e.origin);
+        // The patient's own phone: a secret saved after their form was sent, so the form can show the details typed on this phone.
+        if (m.kriteyu === "phone?") e.source.postMessage({ kriteyu: "phone", key: localStorage.getItem("kriteyu.myPhone") || "" }, e.origin);
+        if (m.kriteyu === "setPhone" && typeof m.key === "string" && /^([a-f0-9]{64})?$/.test(m.key)) { if (m.key) localStorage.setItem("kriteyu.myPhone", m.key); else localStorage.removeItem("kriteyu.myPhone"); }
         if (m.kriteyu === "setPass" && typeof m.pass === "string" && /^[a-z0-9]{0,80}$/.test(m.pass)) { if (m.pass) localStorage.setItem(KEY, m.pass); else localStorage.removeItem(KEY); }
       } catch (err) { /* storage is off: the form works without names */ }
     });
